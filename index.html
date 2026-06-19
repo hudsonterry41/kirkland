@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天国纪实 — A Chronicle of Heaven</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/iconify-icon@2.1.0/dist/iconify-icon.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #0a0a0f; color: #ffffff; overflow-x: hidden; }
+
+  /* Preloader */
+  #preloader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: #0a0a0f;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity 1s ease-out, visibility 1s ease-out;
+  }
+  #preloader.fade-out { opacity: 0; visibility: hidden; }
+  #preloader-bar {
+    width: 0; height: 1px;
+    background: linear-gradient(to right, #d4a853, #f5e6b8, #d4a853);
+    transition: width 300ms ease-out;
+    box-shadow: 0 0 20px rgba(212,168,83,0.5);
+  }
+  .preloader-word {
+    position: absolute; opacity: 0;
+    font-size: 14px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: #d4a853;
+    transition: opacity 0.3s ease;
+  }
+  .preloader-word.active { opacity: 1; }
+
+  /* Cinematic Bars */
+  .cine-bar-top, .cine-bar-bottom {
+    position: fixed; left: 0; right: 0; height: 8vh;
+    background: #000; z-index: 100;
+    pointer-events: none;
+  }
+  .cine-bar-top { top: 0; }
+  .cine-bar-bottom { bottom: 0; }
+
+  /* Hero */
+  .hero-section {
+    height: 100vh; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://z-cdn-media.chatglm.cn/files/46023ff5-2d3f-47cb-854b-0bc5de24f04a.png?auth_key=1881905796-8df8e6fbacb148a1bc895be9982e65ea-0-95703747e3d86cc139e647ddb57b35ec') center/cover no-repeat;
+    filter: brightness(0.4) contrast(1.1) saturate(0.8);
+    transform: scale(1.1);
+    animation: heroZoom 20s ease-in-out infinite alternate;
+  }
+  @keyframes heroZoom {
+    0% { transform: scale(1.1); }
+    100% { transform: scale(1.2); }
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom,
+      rgba(10,10,15,0.3) 0%,
+      rgba(10,10,15,0.1) 30%,
+      rgba(10,10,15,0.1) 60%,
+      rgba(10,10,15,0.9) 100%
+    );
+  }
+  .hero-grain {
+    position: absolute; inset: 0; opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .hero-light-ray {
+    position: absolute; top: -20%; left: 50%; transform: translateX(-50%);
+    width: 120%; height: 80%;
+    background: radial-gradient(ellipse at center top,
+      rgba(212,168,83,0.08) 0%,
+      transparent 60%
+    );
+    pointer-events: none;
+    animation: rayPulse 6s ease-in-out infinite alternate;
+  }
+  @keyframes rayPulse {
+    0% { opacity: 0.5; }
+    100% { opacity: 1; }
+  }
+
+  /* Golden Particles */
+  .particle {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, #f5e6b8, #d4a853);
+    pointer-events: none;
+    animation: particleFloat linear infinite;
+  }
+  @keyframes particleFloat {
+    0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-100vh) translateX(50px) scale(0); opacity: 0; }
+  }
+
+  /* Title Reveal */
+  .title-main {
+    font-size: clamp(3rem, 10vw, 9rem);
+    font-weight: 800; line-height: 0.9;
+    letter-spacing: -0.05em;
+    background: linear-gradient(to bottom, #ffffff, #d4a853, #a07830);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0; transform: translateY(60px);
+    animation: titleReveal 1.5s ease-out 1.8s forwards;
+  }
+  .title-sub {
+    font-size: clamp(0.75rem, 2vw, 1.2rem);
+    letter-spacing: 0.4em; text-transform: uppercase;
+    color: #d4a853; font-weight: 400;
+    opacity: 0; transform: translateY(30px);
+    animation: titleReveal 1.2s ease-out 2.4s forwards;
+  }
+  @keyframes titleReveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Scroll Indicator */
+  .scroll-indicator {
+    position: absolute; bottom: 12vh; left: 50%; transform: translateX(-50%);
+    opacity: 0; animation: titleReveal 1s ease-out 3.2s forwards;
+  }
+  .scroll-line {
+    width: 1px; height: 40px; background: rgba(212,168,83,0.3);
+    position: relative; overflow: hidden;
+  }
+  .scroll-line::after {
+    content: ''; position: absolute; top: -100%; left: 0;
+    width: 100%; height: 50%;
+    background: #d4a853;
+    animation: scrollDown 2s ease-in-out infinite;
+  }
+  @keyframes scrollDown {
+    0% { top: -50%; }
+    100% { top: 150%; }
+  }
+
+  /* Reveal Animations */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.active { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.15s; }
+  .reveal-delay-2 { transition-delay: 0.3s; }
+  .reveal-delay-3 { transition-delay: 0.45s; }
+  .reveal-delay-4 { transition-delay: 0.6s; }
+  .reveal-delay-5 { transition-delay: 0.75s; }
+
+  /* Section Styles */
+  .section-divider {
+    width: 60px; height: 1px;
+    background: linear-gradient(to right, #d4a853, transparent);
+  }
+
+  /* Character Cards */
+  .angel-card {
+    position: relative; overflow: hidden;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(212,168,83,0.1);
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .angel-card:hover {
+    border-color: rgba(212,168,83,0.3);
+    background: rgba(212,168,83,0.05);
+    transform: translateY(-8px);
+    box-shadow: 0 30px 60px -15px rgba(212,168,83,0.1);
+  }
+  .angel-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(to right, transparent, #d4a853, transparent);
+    opacity: 0; transition: opacity 0.6s;
+  }
+  .angel-card:hover::before { opacity: 1; }
+
+  /* Halo Animation */
+  .halo-ring {
+    width: 60px; height: 20px;
+    border: 1.5px solid rgba(212,168,83,0.6);
+    border-radius: 50%;
+    animation: haloGlow 3s ease-in-out infinite alternate;
+  }
+  @keyframes haloGlow {
+    0% { box-shadow: 0 0 10px rgba(212,168,83,0.2); }
+    100% { box-shadow: 0 0 25px rgba(212,168,83,0.5), 0 0 50px rgba(212,168,83,0.2); }
+  }
+
+  /* Quote Section */
+  .quote-section {
+    position: relative;
+    background: linear-gradient(135deg, rgba(212,168,83,0.05) 0%, transparent 50%, rgba(212,168,83,0.03) 100%);
+  }
+  .quote-mark {
+    font-size: 12rem; line-height: 1;
+    color: rgba(212,168,83,0.08);
+    font-family: Georgia, serif;
+    position: absolute; top: -2rem; left: -1rem;
+  }
+
+  /* Timeline */
+  .timeline-line {
+    width: 1px; background: linear-gradient(to bottom, transparent, #d4a853, transparent);
+  }
+  .timeline-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 1.5px solid #d4a853;
+    background: #0a0a0f;
+    box-shadow: 0 0 15px rgba(212,168,83,0.3);
+  }
+
+  /* Scene Cards */
+  .scene-card {
+    position: relative; overflow: hidden;
+    height: 400px;
+  }
+  .scene-card img {
+    width: 100%; height: 100%; object-fit: cover;
+    filter: brightness(0.5) saturate(0.7);
+    transition: all 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .scene-card:hover img {
+    filter: brightness(0.7) saturate(1);
+    transform: scale(1.08);
+  }
+  .scene-card-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,10,15,0.95) 0%, transparent 60%);
+  }
+
+  /* Floating Wings */
+  .wing-left, .wing-right {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 200px; height: 400px; opacity: 0.03;
+    pointer-events: none;
+  }
+  .wing-left { left: -100px; }
+  .wing-right { right: -100px; transform: translateY(-50%) scaleX(-1); }
+
+  /* Sound Toggle */
+  .sound-btn {
+    position: fixed; bottom: 10vh; right: 24px; z-index: 200;
+    width: 44px; height: 44px;
+    background: rgba(212,168,83,0.1);
+    border: 1px solid rgba(212,168,83,0.2);
+    border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s;
+    color: #d4a853;
+  }
+  .sound-btn:hover {
+    background: rgba(212,168,83,0.2);
+    border-color: rgba(212,168,83,0.4);
+  }
+
+  /* Play Button */
+  .play-btn {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 1.5px solid rgba(212,168,83,0.5);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative;
+    transition: all 0.5s;
+    background: rgba(212,168,83,0.05);
+  }
+  .play-btn:hover {
+    border-color: #d4a853;
+    background: rgba(212,168,83,0.1);
+    transform: scale(1.1);
+    box-shadow: 0 0 40px rgba(212,168,83,0.2);
+  }
+  .play-btn::before {
+    content: ''; position: absolute; inset: -10px;
+    border-radius: 50%;
+    border: 1px solid rgba(212,168,83,0.15);
+    animation: playRipple 2s ease-out infinite;
+  }
+  @keyframes playRipple {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  /* Credits Roll */
+  .credits-section {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .credit-name {
+    font-size: clamp(1.5rem, 4vw, 3rem);
+    font-weight: 300; letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.8);
+  }
+  .credit-role {
+    font-size: 0.7rem; letter-spacing: 0.4em; text-transform: uppercase;
+    color: #d4a853; margin-bottom: 2rem;
+  }
+
+  /* Marquee */
+  .marquee-track {
+    display: flex; gap: 4rem;
+    animation: marqueeScroll 30s linear infinite;
+  }
+  @keyframes marqueeScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: #0a0a0f; }
+  ::-webkit-scrollbar-thumb { background: #d4a853; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 12vh; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: rgba(212,168,83,0.15);
+    border: 1px solid rgba(212,168,83,0.3);
+    backdrop-filter: blur(20px);
+    padding: 12px 24px; border-radius: 4px;
+    font-size: 0.8rem; letter-spacing: 0.1em; color: #d4a853;
+    opacity: 0; transition: all 0.5s; z-index: 300;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 768px) {
+    .cine-bar-top, .cine-bar-bottom { height: 4vh; }
+    .scene-card { height: 280px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Preloader -->
+<div id="preloader">
+  <div style="position:relative; height:20px; margin-bottom:32px;">
+    <span class="preloader-word" data-index="0">光</span>
+    <span class="preloader-word" data-index="1">羽翼</span>
+    <span class="preloader-word" data-index="2">云阶</span>
+    <span class="preloader-word" data-index="3">圣殿</span>
+    <span class="preloader-word" data-index="4">天国</span>
+    <span class="preloader-word" data-index="5">永恒</span>
+  </div>
+  <div style="width:120px;">
+    <div id="preloader-bar"></div>
+  </div>
+</div>
+
+<!-- Cinematic Bars -->
+<div class="cine-bar-top"></div>
+<div class="cine-bar-bottom"></div>
+
+<!-- Golden Particles Container -->
+<div id="particles" style="position:fixed;inset:0;pointer-events:none;z-index:50;"></div>
+
+<!-- ===== HERO ===== -->
+<section class="hero-section">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-light-ray"></div>
+  <div class="hero-grain"></div>
+
+  <div style="position:relative;z-index:10;text-align:center;padding:0 24px;">
+    <div class="title-sub" style="margin-bottom:16px;">A Film By Heaven Studios</div>
+    <h1 class="title-main">天国纪实</h1>
+    <div style="margin-top:16px; opacity:0; animation: titleReveal 1s ease-out 2.8s forwards;">
+      <span style="font-size:0.75rem; letter-spacing:0.5em; color:rgba(255,255,255,0.4); text-transform:uppercase;">
+        A Chronicle of Heaven — 2025
+      </span>
+    </div>
+    <div style="margin-top:40px; opacity:0; animation: titleReveal 1s ease-out 3s forwards;">
+      <div class="play-btn" style="margin:0 auto;" onclick="showToast('预告片即将上线')">
+        <iconify-icon icon="lucide:play" style="color:#d4a853; font-size:24px; margin-left:4px;"></iconify-icon>
+      </div>
+      <div style="margin-top:16px; font-size:0.65rem; letter-spacing:0.3em; color:rgba(255,255,255,0.3); text-transform:uppercase;">
+        观看预告
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ===== MARQUEE ===== -->
+<section style="padding: 6vh 0; border-top:1px solid rgba(212,168,83,0.08); border-bottom:1px solid rgba(212,168,83,0.08); overflow:hidden;">
+  <div class="marquee-track" style="white-space:nowrap;">
+    <span style="font-size:0.7rem; letter-spacing:0.4em; color:rgba(212,168,83,0.3); text-transform:uppercase;">光与影的边界</span>
+    <span style="color:rgba(212,168,83,0.15);">◆</span>
+    <span style="font-size:0.7rem; letter-spacing:0.4em; color:rgba(212,168,83,0.3); text-transform:uppercase;">天阶之上</span>
+    <span style="color:rgba(212,168,83,0.15);">◆</span>
+    <span style="font-size:0.7rem; letter-spacing:0.4em; color:rgba(212,168,83,0.3); text-transform:uppercase;">万灵归处</span>
+    <span style="color:rgba(212,168,83,0.15);">◆</span>
+    <span style="font-size:0.7rem; letter-spacing:0.4em; color:rgba(212,168,83,0.3); text-transform:uppercase;">圣殿长廊</span>
+    <span style="color:rgba(212,168,83,0.15);">◆</span>
+    <span style="font-size:0.7rem; letter-spacing:0.4em; color:rgba(212,168,83,0.3); text-transform:uppercase;">永恒之光</span>
+    <span style="color:rgba(212,168,83,0.15);">◆</span>
+    <span style="font-size:0.7rem; letter-spacing:0.4em; color:rgba(212,168,83,0.3); text-transform:uppercase;">光与影的边界</span>
+    <span style="color:rgba(212,168,83,0.15);">◆</span>
+    <span style="font-size:0.7rem; letter-spacing:0.4em; color:rgba(212,168,83,0.3); text-transform:uppercase;">天阶之上</span>
+    <span style="color:rgba(212,168,83,0.15);">◆</span>
+    <span style="font-size:0.7rem; letter-spacing:0.4em; color:rgba(212,168,83,0.3); text-transform:uppercase;">万灵归处</span>
+    <span style="color:rgba(212,168,83,0.15);">◆</span>
+    <span style="font-size:0.7rem; letter-spacing:0.4em; color:rgba(212,168,83,0.3); text-transform:uppercase;">圣殿长廊</span>
+    <span style="color:rgba(212,168,83,0.15);">◆</span>
+    <span style="font-size:0.7rem; letter-spacing:0.4em; color:rgba(212,168,83,0.3); text-transform:uppercase;">永恒之光</span>
+    <span style="color:rgba(212,168,83,0.15);">◆</span>
+  </div>
+</section>
+
+<!-- ===== SYNOPSIS ===== -->
+<section style="padding: 20vh 0;" class="relative">
+  <div style="max-width:1000px; margin:0 auto; padding:0 24px;">
+    <div class="reveal">
+      <div style="display:flex; align-items:center; gap:16px; margin-bottom:40px;">
+        <div class="section-divider"></div>
+        <span style="font-size:0.65rem; letter-spacing:0.4em; text-transform:uppercase; color:#d4a853;">剧情简介</span>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-1">
+      <h2 style="font-size:clamp(1.8rem, 5vw, 3.5rem); font-weight:600; line-height:1.15; letter-spacing:-0.03em; margin-bottom:40px;">
+        在云层之上，<br>
+        <span style="color:#d4a853;">一段关于归途的故事</span><br>
+        正在缓缓展开。
+      </h2>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:60px;" class="md-grid">
+      <div class="reveal reveal-delay-2">
+        <p style="font-size:0.95rem; line-height:1.8; color:rgba(255,255,255,0.5); font-weight:300;">
+          他们身着白袍，头顶光晕，背生双翼——这不是一场演出，而是一次真实的记录。在云海翻涌的圣殿前，一群来自不同时代、不同命运的灵魂，在这里完成了最后的合影。
+        </p>
+      </div>
+      <div class="reveal reveal-delay-3">
+        <p style="font-size:0.95rem; line-height:1.8; color:rgba(255,255,255,0.5); font-weight:300;">
+          高大的立柱延伸至光穹，云阶无尽地向上攀升。没有人知道尽头在哪里，但每个人都确信——那里就是他们一直在寻找的地方。摄像机转动，快门按下，时间在此刻凝固成永恒。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== THE IMAGE — FULL BLEED ===== -->
+<section style="padding: 10vh 0; position:relative;">
+  <div class="reveal" style="max-width:1200px; margin:0 auto; padding:0 24px;">
+    <div style="position:relative; overflow:hidden; aspect-ratio:16/10;">
+      <img src="https://z-cdn-media.chatglm.cn/files/46023ff5-2d3f-47cb-854b-0bc5de24f04a.png?auth_key=1881905796-8df8e6fbacb148a1bc895be9982e65ea-0-95703747e3d86cc139e647ddb57b35ec"
+           style="width:100%; height:100%; object-fit:cover; filter:brightness(0.8) contrast(1.05);"
+           alt="天堂合影">
+      <div style="position:absolute; inset:0; border:1px solid rgba(212,168,83,0.15); pointer-events:none;"></div>
+      <div style="position:absolute; bottom:20px; left:20px;">
+        <span style="font-size:0.6rem; letter-spacing:0.3em; color:rgba(255,255,255,0.4); text-transform:uppercase;">
+          Scene 01 — 天堂合影 · The Heavenly Portrait
+        </span>
+      </div>
+      <div style="position:absolute; top:20px; right:20px;">
+        <span style="font-size:0.6rem; letter-spacing:0.2em; color:rgba(212,168,83,0.5);">▌</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUOTE ===== -->
+<section class="quote-section" style="padding: 20vh 0; position:relative; overflow:hidden;">
+  <div class="quote-mark reveal">"</div>
+  <div style="max-width:800px; margin:0 auto; padding:0 24px; text-align:center; position:relative; z-index:2;">
+    <div class="reveal">
+      <p style="font-size:clamp(1.3rem, 3.5vw, 2.2rem); font-weight:300; line-height:1.6; letter-spacing:-0.01em; color:rgba(255,255,255,0.85);">
+        "当最后一缕光穿过云柱，<br>我们终于明白——<br>
+        <span style="color:#d4a853;">天堂不是终点，</span><br>
+        <span style="color:#d4a853;">是所有故事开始的地方。</span>"
+      </p>
+    </div>
+    <div class="reveal reveal-delay-2" style="margin-top:40px;">
+      <span style="font-size:0.65rem; letter-spacing:0.4em; text-transform:uppercase; color:rgba(212,168,83,0.5);">
+        —— 第七位天使的独白
+      </span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CHARACTERS ===== -->
+<section style="padding: 20vh 0;">
+  <div style="max-width:1200px; margin:0 auto; padding:0 24px;">
+    <div class="reveal" style="text-align:center; margin-bottom:80px;">
+      <span style="font-size:0.65rem; letter-spacing:0.4em; text-transform:uppercase; color:#d4a853;">角色档案</span>
+      <h2 style="font-size:clamp(2rem, 5vw, 3.5rem); font-weight:700; letter-spacing:-0.04em; margin-top:16px;">
+        六翼之下的<span style="color:#d4a853;">面孔</span>
+      </h2>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:2px;" class="angel-grid">
+      <!-- Card 1 -->
+      <div class="angel-card reveal reveal-delay-1" style="padding:40px 32px; min-height:320px; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="halo-ring" style="margin-bottom:24px;"></div>
+          <h3 style="font-size:1.5rem; font-weight:600; letter-spacing:-0.02em; margin-bottom:8px;">引路者</h3>
+          <p style="font-size:0.7rem; letter-spacing:0.3em; text-transform:uppercase; color:#d4a853; margin-bottom:20px;">The Guide</p>
+          <p style="font-size:0.85rem; line-height:1.7; color:rgba(255,255,255,0.4); font-weight:300;">
+            站在最前方的身影，手中无灯，却照亮了所有人的路。据说她是第一个到达的人，等了三百年。
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:24px;">
+          <div style="width:6px; height:6px; border-radius:50%; background:#d4a853;"></div>
+          <span style="font-size:0.65rem; letter-spacing:0.2em; color:rgba(255,255,255,0.3); text-transform:uppercase;">序章</span>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="angel-card reveal reveal-delay-2" style="padding:40px 32px; min-height:320px; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="halo-ring" style="margin-bottom:24px; animation-delay:0.5s;"></div>
+          <h3 style="font-size:1.5rem; font-weight:600; letter-spacing:-0.02em; margin-bottom:8px;">沉默者</h3>
+          <p style="font-size:0.7rem; letter-spacing:0.3em; text-transform:uppercase; color:#d4a853; margin-bottom:20px;">The Silent One</p>
+          <p style="font-size:0.85rem; line-height:1.7; color:rgba(255,255,255,0.4); font-weight:300;">
+            在合影中唯一没有微笑的人。不是因为悲伤，而是因为他已经看过了所有的结局。
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:24px;">
+          <div style="width:6px; height:6px; border-radius:50%; background:#d4a853;"></div>
+          <span style="font-size:0.65rem; letter-spacing:0.2em; color:rgba(255,255,255,0.3); text-transform:uppercase;">第一幕</span>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="angel-card reveal reveal-delay-3" style="padding:40px 32px; min-height:320px; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="halo-ring" style="margin-bottom:24px; animation-delay:1s;"></div>
+          <h3 style="font-size:1.5rem; font-weight:600; letter-spacing:-0.02em; margin-bottom:8px;">迟到者</h3>
+          <p style="font-size:0.7rem; letter-spacing:0.3em; text-transform:uppercase; color:#d4a853; margin-bottom:20px;">The Latecomer</p>
+          <p style="font-size:0.85rem; line-height:1.7; color:rgba(255,255,255,0.4); font-weight:300;">
+            差一点就没能赶上这张合影。他在人间还有未完成的事，但云阶不再回头。
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:24px;">
+          <div style="width:6px; height:6px; border-radius:50%; background:#d4a853;"></div>
+          <span style="font-size:0.65rem; letter-spacing:0.2em; color:rgba(255,255,255,0.3); text-transform:uppercase;">第二幕</span>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="angel-card reveal reveal-delay-1" style="padding:40px 32px; min-height:320px; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="halo-ring" style="margin-bottom:24px; animation-delay:1.5s;"></div>
+          <h3 style="font-size:1.5rem; font-weight:600; letter-spacing:-0.02em; margin-bottom:8px;">回忆者</h3>
+          <p style="font-size:0.7rem; letter-spacing:0.3em; text-transform:uppercase; color:#d4a853; margin-bottom:20px;">The Rememberer</p>
+          <p style="font-size:0.85rem; line-height:1.7; color:rgba(255,255,255,0.4); font-weight:300;">
+            闭上眼就能看到人间的每一帧画面。她选择记住所有，包括那些不该记住的。
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:24px;">
+          <div style="width:6px; height:6px; border-radius:50%; background:#d4a853;"></div>
+          <span style="font-size:0.65rem; letter-spacing:0.2em; color:rgba(255,255,255,0.3); text-transform:uppercase;">第三幕</span>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="angel-card reveal reveal-delay-2" style="padding:40px 32px; min-height:320px; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="halo-ring" style="margin-bottom:24px; animation-delay:2s;"></div>
+          <h3 style="font-size:1.5rem; font-weight:600; letter-spacing:-0.02em; margin-bottom:8px;">孩童</h3>
+          <p style="font-size:0.7rem; letter-spacing:0.3em; text-transform:uppercase; color:#d4a853; margin-bottom:20px;">The Child</p>
+          <p style="font-size:0.85rem; line-height:1.7; color:rgba(255,255,255,0.4); font-weight:300;">
+            合影中最年幼的存在。没人知道她为什么在这里，但她的笑容让所有天使都安静了。
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:24px;">
+          <div style="width:6px; height:6px; border-radius:50%; background:#d4a853;"></div>
+          <span style="font-size:0.65rem; letter-spacing:0.2em; color:rgba(255,255,255,0.3); text-transform:uppercase;">第四幕</span>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="angel-card reveal reveal-delay-3" style="padding:40px 32px; min-height:320px; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="halo-ring" style="margin-bottom:24px; animation-delay:2.5s;"></div>
+          <h3 style="font-size:1.5rem; font-weight:600; letter-spacing:-0.02em; margin-bottom:8px;">摄影者</h3>
+          <p style="font-size:0.7rem; letter-spacing:0.3em; text-transform:uppercase; color:#d4a853; margin-bottom:20px;">The Photographer</p>
+          <p style="font-size:0.85rem; line-height:1.7; color:rgba(255,255,255,0.4); font-weight:300;">
+            按下快门的人不在照片里。或者说，他在照片的每一处——因为是他选择了这一瞬间。
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:24px;">
+          <div style="width:6px; height:6px; border-radius:50%; background:#d4a853;"></div>
+          <span style="font-size:0.65rem; letter-spacing:0.2em; color:rgba(255,255,255,0.3); text-transform:uppercase;">终章</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SCENE GALLERY ===== -->
+<section style="padding: 15vh 0;">
+  <div style="max-width:1200px; margin:0 auto; padding:0 24px;">
+    <div class="reveal" style="margin-bottom:60px;">
+      <div style="display:flex; align-items:center; gap:16px; margin-bottom:16px;">
+        <div class="section-divider"></div>
+        <span style="font-size:0.65rem; letter-spacing:0.4em; text-transform:uppercase; color:#d4a853;">场景设计</span>
+      </div>
+      <h2 style="font-size:clamp(1.8rem, 4vw, 2.8rem); font-weight:700; letter-spacing:-0.03em;">
+        天国<span style="color:#d4a853;">三景</span>
+      </h2>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:16px;" class="scene-grid">
+      <div class="scene-card reveal reveal-delay-1">
+        <img src="https://picsum.photos/seed/cloud-staircase-heaven/800/1000.jpg" alt="云阶">
+        <div class="scene-card-overlay"></div>
+        <div style="position:absolute; bottom:24px; left:24px; z-index:2;">
+          <span style="font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:#d4a853;">Scene 02</span>
+          <h3 style="font-size:1.3rem; font-weight:600; margin-top:8px;">无尽云阶</h3>
+          <p style="font-size:0.75rem; color:rgba(255,255,255,0.4); margin-top:4px;">The Endless Stairs</p>
+        </div>
+      </div>
+
+      <div class="scene-card reveal reveal-delay-2">
+        <img src="https://picsum.photos/seed/marble-pillars-temple/800/1000.jpg" alt="圣殿">
+        <div class="scene-card-overlay"></div>
+        <div style="position:absolute; bottom:24px; left:24px; z-index:2;">
+          <span style="font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:#d4a853;">Scene 03</span>
+          <h3 style="font-size:1.3rem; font-weight:600; margin-top:8px;">光之大殿</h3>
+          <p style="font-size:0.75rem; color:rgba(255,255,255,0.4); margin-top:4px;">The Hall of Light</p>
+        </div>
+      </div>
+
+      <div class="scene-card reveal reveal-delay-3">
+        <img src="https://picsum.photos/seed/golden-gate-clouds-sky/800/1000.jpg" alt="天门">
+        <div class="scene-card-overlay"></div>
+        <div style="position:absolute; bottom:24px; left:24px; z-index:2;">
+          <span style="font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:#d4a853;">Scene 04</span>
+          <h3 style="font-size:1.3rem; font-weight:600; margin-top:8px;">永恒之门</h3>
+          <p style="font-size:0.75rem; color:rgba(255,255,255,0.4); margin-top:4px;">The Gate of Eternity</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TIMELINE ===== -->
+<section style="padding: 20vh 0;">
+  <div style="max-width:800px; margin:0 auto; padding:0 24px;">
+    <div class="reveal" style="text-align:center; margin-bottom:80px;">
+      <span style="font-size:0.65rem; letter-spacing:0.4em; text-transform:uppercase; color:#d4a853;">叙事结构</span>
+      <h2 style="font-size:clamp(1.8rem, 4vw, 2.8rem); font-weight:700; letter-spacing:-0.03em; margin-top:16px;">
+        五幕<span style="color:#d4a853;">结构</span>
+      </h2>
+    </div>
+
+    <div style="position:relative; padding-left:40px;">
+      <!-- Timeline Line -->
+      <div class="timeline-line" style="position:absolute; left:4px; top:0; bottom:0;"></div>
+
+      <!-- Item 1 -->
+      <div class="reveal" style="position:relative; margin-bottom:60px;">
+        <div class="timeline-dot" style="position:absolute; left:-40px; top:6px; transform:translateX(-50%);"></div>
+        <span style="font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:#d4a853;">ACT I</span>
+        <h3 style="font-size:1.3rem; font-weight:600; margin:8px 0 12px;">降临</h3>
+        <p style="font-size:0.85rem; line-height:1.8; color:rgba(255,255,255,0.4); font-weight:300;">
+          云海中浮现出第一道白光。引路者站在石阶尽头，身后是看不见顶的立柱。她伸出手，等待第一个同行者。
+        </p>
+      </div>
+
+      <!-- Item 2 -->
+      <div class="reveal reveal-delay-1" style="position:relative; margin-bottom:60px;">
+        <div class="timeline-dot" style="position:absolute; left:-40px; top:6px; transform:translateX(-50%);"></div>
+        <span style="font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:#d4a853;">ACT II</span>
+        <h3 style="font-size:1.3rem; font-weight:600; margin:8px 0 12px;">聚集</h3>
+        <p style="font-size:0.85rem; line-height:1.8; color:rgba(255,255,255,0.4); font-weight:300;">
+          一个接一个，白袍身影从不同的方向走来。沉默者从左侧的云雾中出现，回忆者从右侧的光柱中走出。没有人说话。
+        </p>
+      </div>
+
+      <!-- Item 3 -->
+      <div class="reveal reveal-delay-2" style="position:relative; margin-bottom:60px;">
+        <div class="timeline-dot" style="position:absolute; left:-40px; top:6px; transform:translateX(-50%);"></div>
+        <span style="font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:#d4a853;">ACT III</span>
+        <h3 style="font-size:1.3rem; font-weight:600; margin:8px 0 12px;">等待</h3>
+        <p style="font-size:0.85rem; line-height:1.8; color:rgba(255,255,255,0.4); font-weight:300;">
+          所有人站定了位置，但快门没有按下。因为迟到者还没有到。云阶的尽头传来急促的脚步声，越来越近。
+        </p>
+      </div>
+
+      <!-- Item 4 -->
+      <div class="reveal reveal-delay-3" style="position:relative; margin-bottom:60px;">
+        <div class="timeline-dot" style="position:absolute; left:-40px; top:6px; transform:translateX(-50%);"></div>
+        <span style="font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:#d4a853;">ACT IV</span>
+        <h3 style="font-size:1.3rem; font-weight:600; margin:8px 0 12px;">快门</h3>
+        <p style="font-size:0.85rem; line-height:1.8; color:rgba(255,255,255,0.4); font-weight:300;">
+          迟到者归位的瞬间，所有光晕同时亮起。白翼展开，云层翻涌。摄影者按下快门——那一秒，天堂静止了。
+        </p>
+      </div>
+
+      <!-- Item 5 -->
+      <div class="reveal reveal-delay-4" style="position:relative;">
+        <div class="timeline-dot" style="position:absolute; left:-40px; top:6px; transform:translateX(-50%);"></div>
+        <span style="font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:#d4a853;">ACT V</span>
+        <h3 style="font-size:1.3rem; font-weight:600; margin:8px 0 12px;">消散</h3>
+        <p style="font-size:0.85rem; line-height:1.8; color:rgba(255,255,255,0.4); font-weight:300;">
+          照片洗出的那一刻，所有人已经不在了。圣殿空空荡荡，只有石阶上残留着光晕的痕迹。和那张照片——证明他们来过。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CREDITS ===== -->
+<section class="credits-section" style="position:relative;">
+  <div style="position:absolute; inset:0; background: radial-gradient(ellipse at center, rgba(212,168,83,0.03) 0%, transparent 70%); pointer-events:none;"></div>
+
+  <div style="position:relative; z-index:2; text-align:center; padding:0 24px;">
+    <div class="reveal">
+      <div class="credit-role">导演</div>
+      <div class="credit-name">未名氏</div>
+    </div>
+
+    <div class="reveal reveal-delay-1" style="margin-top:48px;">
+      <div class="credit-role">摄影</div>
+      <div class="credit-name">第七位天使</div>
+    </div>
+
+    <div class="reveal reveal-delay-2" style="margin-top:48px;">
+      <div class="credit-role">美术指导</div>
+      <div class="credit-name">云与光工作室</div>
+    </div>
+
+    <div class="reveal reveal-delay-3" style="margin-top:48px;">
+      <div class="credit-role">服装设计</div>
+      <div class="credit-name">白袍与羽翼部</div>
+    </div>
+
+    <div class="reveal reveal-delay-4" style="margin-top:48px;">
+      <div class="credit-role">配乐</div>
+      <div class="credit-name">沉默者</div>
+    </div>
+
+    <div class="reveal reveal-delay-5" style="margin-top:80px; padding-top:40px; border-top:1px solid rgba(212,168,83,0.1);">
+      <p style="font-size:clamp(1.2rem, 3vw, 2rem); font-weight:300; letter-spacing:0.05em; color:rgba(255,255,255,0.6);">
+        天国纪实
+      </p>
+      <p style="font-size:0.6rem; letter-spacing:0.5em; text-transform:uppercase; color:rgba(212,168,83,0.4); margin-top:12px;">
+        A Chronicle of Heaven
+      </p>
+      <p style="font-size:0.6rem; letter-spacing:0.3em; color:rgba(255,255,255,0.15); margin-top:40px;">
+        MMXXV
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer Spacer for cine bar -->
+<div style="height: 10vh;"></div>
+
+<!-- Sound Toggle -->
+<button class="sound-btn" onclick="toggleSound(this)">
+  <iconify-icon icon="lucide:volume-x" style="font-size:16px;" id="sound-icon"></iconify-icon>
+</button>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<style>
+  @media (max-width: 768px) {
+    .angel-grid, .scene-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .md-grid {
+      grid-template-columns: 1fr !important;
+      gap: 32px !important;
+    }
+  }
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .angel-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+    .scene-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+  }
+</style>
+
+<script>
+// ===== Preloader =====
+const preloaderBar = document.getElementById('preloader-bar');
+const preloaderWords = document.querySelectorAll('.preloader-word');
+const preloader = document.getElementById('preloader');
+let progress = 0;
+let wordIndex = 0;
+
+function updatePreloader() {
+  progress += Math.random() * 15 + 5;
+  if (progress > 100) progress = 100;
+  preloaderBar.style.width = progress + '%';
+
+  // Update word
+  const newWordIndex = Math.min(Math.floor(progress / 18), preloaderWords.length - 1);
+  if (newWordIndex !== wordIndex) {
+    preloaderWords[wordIndex].classList.remove('active');
+    wordIndex = newWordIndex;
+    preloaderWords[wordIndex].classList.add('active');
+  }
+
+  if (progress < 100) {
+    setTimeout(updatePreloader, 200 + Math.random() * 300);
+  } else {
+    setTimeout(() => {
+      preloader.classList.add('fade-out');
+    }, 400);
+  }
+}
+setTimeout(updatePreloader, 300);
+
+// ===== Scroll Reveal =====
+const revealElements = document.querySelectorAll('.reveal');
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('active');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+revealElements.forEach(el => revealObserver.observe(el));
+
+// ===== Golden Particles =====
+const particlesContainer = document.getElementById('particles');
+function createParticle() {
+  const particle = document.createElement('div');
+  particle.classList.add('particle');
+  const size = Math.random() * 3 + 1;
+  const left = Math.random() * 100;
+  const duration = Math.random() * 8 + 6;
+  const delay = Math.random() * 4;
+
+  particle.style.width = size + 'px';
+  particle.style.height = size + 'px';
+  particle.style.left = left + '%';
+  particle.style.bottom = '-10px';
+  particle.style.animationDuration = duration + 's';
+  particle.style.animationDelay = delay + 's';
+  particle.style.opacity = Math.random() * 0.6 + 0.2;
+
+  particlesContainer.appendChild(particle);
+
+  setTimeout(() => {
+    particle.remove();
+  }, (duration + delay) * 1000);
+}
+
+// Create initial particles
+for (let i = 0; i < 20; i++) {
+  setTimeout(createParticle, i * 300);
+}
+// Continue creating particles
+setInterval(createParticle, 800);
+
+// ===== Sound Toggle =====
+let soundOn = false;
+function toggleSound(btn) {
+  soundOn = !soundOn;
+  const icon = document.getElementById('sound-icon');
+  if (soundOn) {
+    icon.setAttribute('icon', 'lucide:volume-2');
+    showToast('音效已开启（示意）');
+  } else {
+    icon.setAttribute('icon', 'lucide:volume-x');
+    showToast('音效已关闭');
+  }
+}
+
+// ===== Toast =====
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2500);
+}
+
+// ===== Parallax on Hero (subtle) =====
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+  const heroBg = document.querySelector('.hero-bg');
+  if (heroBg && scrollY < window.innerHeight) {
+    heroBg.style.transform = `scale(${1.1 + scrollY * 0.0001}) translateY(${scrollY * 0.3}px)`;
+  }
+});
+</script>
+
+</body>
+</html>
